@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetroPlay Multiplayer Hub</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --panel-color: #1e293b;
+      --border-color: #334155;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--accent-color);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--panel-color);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    select, input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 9px 11px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent-color);
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .game-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .game-item:hover, .game-item.active {
+      border-color: var(--accent-color);
+      background-color: #162238;
+    }
+
+    .game-info strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .game-info span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background-color: #334155;
+      color: var(--accent-color);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      background-color: var(--accent-color);
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      color: var(--text-main);
+      margin-top: 8px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .player-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+      background-color: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #game-container {
+      width: 100%;
+      height: 500px;
+    }
+
+    .placeholder {
+      text-align: center;
+      padding: 30px;
+      color: var(--text-muted);
+    }
+
+    .placeholder h3 {
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background-color: var(--bg-color);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-bar span strong {
+      color: var(--accent-color);
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background-color: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent-color);
+      padding: 10px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>RetroPlay Multiplayer Hub</h1>
+      <p>Catálogo de Emuladores Web com suporte a Netplay (SNES, Mega Drive, N64, PS1, GBA e Arcade)</p>
+    </header>
+
+    <div class="grid">
+      <!-- Painel Lateral -->
+      <aside class="card">
+        <h2>1. Selecione um Jogo</h2>
+        <div class="game-list" id="preset-games">
+          <div class="game-item active" data-id="101" data-core="genesis_plus_gx" data-file="Sonic_The_Hedgehog_2.md" data-name="Sonic The Hedgehog 2 (Mega Drive)">
+            <div class="game-info">
+              <strong>Sonic The Hedgehog 2</strong>
+              <span>Arquivo esperado: Sonic_The_Hedgehog_2.md</span>
+            </div>
+            <span class="badge">MEGA DRIVE</span>
+          </div>
+
+          <div class="game-item" data-id="102" data-core="snes9x" data-file="Goof_Troop.sfc" data-name="Goof Troop (SNES)">
+            <div class="game-info">
+              <strong>Goof Troop</strong>
+              <span>Arquivo esperado: Goof_Troop.sfc</span>
+            </div>
+            <span class="badge">SNES</span>
+          </div>
+
+          <div class="game-item" data-id="103" data-core="mupen64plus_next" data-file="Mario_Kart_64.z64" data-name="Mario Kart 64 (N64)">
+            <div class="game-info">
+              <strong>Mario Kart 64</strong>
+              <span>Arquivo esperado: Mario_Kart_64.z64</span>
+            </div>
+            <span class="badge">N64</span>
+          </div>
+
+          <div class="game-item" data-id="104" data-core="mupen64plus_next" data-file="Mario_Party.z64" data-name="Mario Party (N64)">
+            <div class="game-info">
+              <strong>Mario Party</strong>
+              <span>Arquivo esperado: Mario_Party.z64</span>
+            </div>
+            <span class="badge">N64</span>
+          </div>
+
+          <div class="game-item" data-id="105" data-core="snes9x" data-file="Super_Mario_Kart.sfc" data-name="Super Mario Kart (SNES)">
+            <div class="game-info">
+              <strong>Super Mario Kart</strong>
+              <span>Arquivo esperado: Super_Mario_Kart.sfc</span>
+            </div>
+            <span class="badge">SNES</span>
+          </div>
+
+          <div class="game-item" data-id="106" data-core="snes9x" data-file="Super_Bomberman_2.sfc" data-name="Super Bomberman 2 (SNES)">
+            <div class="game-info">
+              <strong>Super Bomberman 2</strong>
+              <span>Arquivo esperado: Super_Bomberman_2.sfc</span>
+            </div>
+            <span class="badge">SNES</span>
+          </div>
+
+          <div class="game-item" data-id="107" data-core="fbneo" data-file="Arcade_Game.zip" data-name="Arcade / Neo Geo (FBNeo)">
+            <div class="game-info">
+              <strong>Arcade (FBNeo / MAME)</strong>
+              <span>Arquivo esperado: Arcade_Game.zip</span>
+            </div>
+            <span class="badge">ARCADE</span>
+          </div>
+        </div>
+
+        <h2>2. Carregar ROM Direto do PC (Teste)</h2>
+        <div class="form-group">
+          <label for="console-select">Console (Core):</label>
+          <select id="console-select">
+            <option value="genesis_plus_gx">Mega Drive / SEGA Genesis (genesis_plus_gx)</option>
+            <option value="snes9x">Super Nintendo - SNES (snes9x)</option>
+            <option value="mupen64plus_next">Nintendo 64 - N64 (mupen64plus_next)</option>
+            <option value="pcsx_rearmed">PlayStation 1 - PS1 (pcsx_rearmed)</option>
+            <option value="mgba">Game Boy Advance - GBA (mgba)</option>
+            <option value="fbneo">Arcade / Fliperama (fbneo)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="rom-file">Escolher arquivo ROM (.sfc, .md, .bin, .z64, .gba, .zip):</label>
+          <input type="file" id="rom-file" accept=".smc,.sfc,.md,.bin,.gen,.z64,.n64,.v64,.gba,.iso,.cue,.chd,.zip,.7z">
+        </div>
+
+        <div class="form-group">
+          <label for="netplay-url">Servidor Netplay (Opcional para salas online):</label>
+          <input type="text" id="netplay-url" placeholder="Ex: https://seu-servidor-netplay.com">
+        </div>
+
+        <button class="btn" id="btn-start-local">Iniciar Jogo Selecionado (Arquivo Local)</button>
+        <button class="btn btn-secondary" id="btn-start-server">Carregar da Pasta /roms/ do Servidor</button>
+
+        <div class="note">
+          <strong>Como funciona o Multiplayer:</strong><br>
+          1. Abra o jogo e clique no ícone de controle/rede na barra inferior do emulador.<br>
+          2. Todos os jogadores devem usar exatamente o mesmo arquivo de ROM e o mesmo servidor Netplay.
+        </div>
+      </aside>
+
+      <!-- Área Principal do Emulador -->
+      <main class="card">
+        <h2>Tela do Emulador</h2>
+        <div class="player-wrapper" id="player-wrapper">
+          <div class="placeholder" id="placeholder">
+            <h3>Pronto para jogar</h3>
+            <p>Selecione um jogo na lista ao lado e carregue o arquivo da ROM do seu computador (ou coloque os arquivos na pasta <code>/roms/</code> do seu servidor web).</p>
+          </div>
+          <div id="game-container" style="display: none;"></div>
+        </div>
+
+        <div class="status-bar">
+          <span>Jogo ativo: <strong id="status-game">Nenhum</strong></span>
+          <span>Core: <strong id="status-core">genesis_plus_gx</strong></span>
+          <span>ID da Sala: <strong id="status-id">101</strong></span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let selectedPreset = {
+      id: 101,
+      core: "genesis_plus_gx",
+      file: "Sonic_The_Hedgehog_2.md",
+      name: "Sonic The Hedgehog 2 (Mega Drive)"
+    };
+
+    const presetItems = document.querySelectorAll(".game-item");
+    const consoleSelect = document.getElementById("console-select");
+    const romFileInput = document.getElementById("rom-file");
+    const netplayInput = document.getElementById("netplay-url");
+    const statusGame = document.getElementById("status-game");
+    const statusCore = document.getElementById("status-core");
+    const statusId = document.getElementById("status-id");
+
+    // Seleção na lista de jogos pré-configurados
+    presetItems.forEach(item => {
+      item.addEventListener("click", () => {
+        presetItems.forEach(el => el.classList.remove("active"));
+        item.classList.add("active");
+
+        selectedPreset = {
+          id: parseInt(item.dataset.id, 10),
+          core: item.dataset.core,
+          file: item.dataset.file,
+          name: item.dataset.name
+        };
+
+        consoleSelect.value = selectedPreset.core;
+        statusCore.textContent = selectedPreset.core;
+        statusId.textContent = selectedPreset.id;
+      });
+    });
+
+    consoleSelect.addEventListener("change", () => {
+      statusCore.textContent = consoleSelect.value;
+    });
+
+    function launchEmulator(romUrl, core, gameId, gameTitle) {
+      const wrapper = document.getElementById("player-wrapper");
+      wrapper.innerHTML = '<div id="game-container" style="width: 100%; height: 500px;"></div>';
+
+      // Remove script anterior do EmulatorJS se já tiver sido carregado
+      const oldScript = document.getElementById("ejs-loader");
+      if (oldScript) {
+        oldScript.remove();
+      }
+
+      // Configurações globais exigidas pelo EmulatorJS
+      window.EJS_player = "#game-container";
+      window.EJS_core = core;
+      window.EJS_gameUrl = romUrl;
+      window.EJS_gameName = gameTitle;
+      window.EJS_gameID = gameId;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = "pt-BR";
+
+      const customNetplay = netplayInput.value.trim();
+      if (customNetplay) {
+        window.EJS_netplayServer = customNetplay;
+      }
+
+      statusGame.textContent = gameTitle;
+      statusCore.textContent = core;
+      statusId.textContent = gameId;
+
+      const script = document.createElement("script");
+      script.id = "ejs-loader";
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      document.body.appendChild(script);
+    }
+
+    // Iniciar usando arquivo selecionado no computador do usuário
+    document.getElementById("btn-start-local").addEventListener("click", () => {
+      const file = romFileInput.files[0];
+      if (!file) {
+        alert("Selecione primeiro o arquivo da ROM no campo 'Escolher arquivo ROM' (ex: .sfc, .md, .z64, .zip).");
+        return;
+      }
+
+      const blobUrl = URL.createObjectURL(file);
+      const chosenCore = consoleSelect.value;
+      const roomId = selectedPreset.core === chosenCore ? selectedPreset.id : 999;
+
+      launchEmulator(blobUrl, chosenCore, roomId, file.name);
+    });
+
+    // Iniciar apontando para a pasta /roms/ hospedada no mesmo servidor do site
+    document.getElementById("btn-start-server").addEventListener("click", () => {
+      const serverRomPath = "roms/" + selectedPreset.file;
+      launchEmulator(serverRomPath, selectedPreset.core, selectedPreset.id, selectedPreset.name);
+    });
+  </script>
+</body>
+</html>
